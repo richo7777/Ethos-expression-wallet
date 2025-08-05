@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Ethos Expression Wallet - Your On-Chain Self</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<style>
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Layered background: color gradient is the base, logo is on top */
+            background-color: #a9a7f4;
+            /* The logo URL is placed first to appear on top */
+            background-image: url('https://i.imgur.com/sWMsVhn.jpeg');
+            background-repeat: no-repeat, no-repeat;
+            background-position: center, center;
+            background-size: 60%, cover; /* Logo size is 60% of viewport, gradient covers all */
+            background-attachment: fixed, fixed;
+            opacity: 1; /* Ensure body is not transparent */
+        }
+        .diamond-char {
+            transition: all 0.5s ease-in-out;
+        }
+        .hidden-feature {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        .visible-feature {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 24px;
+            border-radius: 8px;
+            color: white;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+            z-index: 1000;
+        }
+        /* Add a backdrop blur for better readability on the card */
+        .card-bg {
+            background-color: rgba(0, 0, 0, 0.25); /* Slightly darker for contrast */
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="text-white flex flex-col items-center justify-center min-h-screen p-4">
+<div class="w-full max-w-md mx-auto card-bg rounded-2xl shadow-2xl p-6 md:p-8 space-y-6">
+<!-- Header -->
+<div class="text-center">
+<h1 class="text-3xl font-bold text-white">Ethos Expression Wallet</h1>
+<p class="text-gray-200 mt-1">Your on-chain self, reflected.</p>
+</div>
+<!-- Input Section -->
+<div>
+<label class="text-sm font-medium text-gray-200" for="walletAddress">Enter Ethereum Wallet Address or ENS</label>
+<div class="mt-2 flex rounded-lg shadow-sm">
+<input class="flex-1 block w-full rounded-l-lg bg-gray-900/50 border-gray-600 focus:ring-cyan-400 focus:border-cyan-400 text-white p-3" id="walletAddress" placeholder="0x... or vitalik.eth" type="text"/>
+<button class="bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-3 px-4 rounded-r-lg inline-flex items-center transition-colors" id="analyzeBtn">
+<svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+<path clip-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" fill-rule="evenodd"></path>
+</svg>
+</button>
+</div>
+<p class="text-xs text-gray-400 mt-2">Try address: <code class="bg-gray-700 p-1 rounded">vitalik.eth</code></p>
+</div>
+<!-- Loading Spinner -->
+<div class="text-center py-8 hidden" id="loader">
+<svg class="animate-spin h-8 w-8 text-cyan-300 mx-auto" fill="none" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+<path class="opacity-75" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" fill="currentColor"></path>
+</svg>
+<p class="mt-2 text-gray-300">Analyzing on-chain activity...</p>
+</div>
+<!-- Result Section -->
+<div class="hidden-feature space-y-6" id="resultSection">
+<!-- Diamond Character -->
+<div class="flex justify-center">
+<svg class="w-48 h-48 diamond-char" id="diamondCharacter" viewbox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<lineargradient id="gradHappy" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop offset="0%" style="stop-color:#6EE7B7;stop-opacity:1"></stop>
+<stop offset="100%" style="stop-color:#3B82F6;stop-opacity:1"></stop>
+</lineargradient>
+<lineargradient id="gradDegen" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop offset="0%" style="stop-color:#F472B6;stop-opacity:1"></stop>
+<stop offset="100%" style="stop-color:#A78BFA;stop-opacity:1"></stop>
+</lineargradient>
+<lineargradient id="gradActive" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop offset="0%" style="stop-color:#60A5FA;stop-opacity:1"></stop>
+<stop offset="100%" style="stop-color:#38BDF8;stop-opacity:1"></stop>
+</lineargradient>
+<lineargradient id="gradDormant" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop offset="0%" style="stop-color:#9CA3AF;stop-opacity:1"></stop>
+<stop offset="100%" style="stop-color:#6B7280;stop-opacity:1"></stop>
+</lineargradient>
+</defs>
+<path d="M50 2 L98 50 L50 98 L2 50 Z" fill="url(#gradDormant)" id="diamondBody"></path>
+<path d="M50 2 L98 50 L50 98 L2 50 Z" fill="none" stroke="black" stroke-width="2.5"></path>
+<line stroke="black" stroke-width="2.5" x1="50" x2="50" y1="2" y2="98"></line>
+<rect fill="black" height="8" width="8" x="30" y="38"></rect>
+<rect fill="black" height="8" width="8" x="62" y="38"></rect>
+<path class="hidden" d="M35 70 Q50 85 65 70" fill="none" id="mouthHappy" stroke="black" stroke-linecap="round" stroke-width="4"></path>
+<path class="hidden" d="M30 70 C 40 90, 60 90, 70 70" fill="none" id="mouthDegen" stroke="black" stroke-linecap="round" stroke-width="4"></path>
+<path class="hidden" d="M35 75 L65 75" fill="none" id="mouthActive" stroke="black" stroke-linecap="round" stroke-width="4"></path>
+<path class="hidden" d="M35 75 Q50 65 65 75" fill="none" id="mouthDormant" stroke="black" stroke-linecap="round" stroke-width="4"></path>
+</svg>
+</div>
+<!-- Mood & Info -->
+<div class="text-center bg-black/20 p-4 rounded-lg">
+<p class="text-sm text-gray-300">Today's Wallet Mood:</p>
+<p class="text-2xl font-bold" id="walletMood">...</p>
+<p class="text-xs text-gray-400 mt-1 break-all" id="walletAddressDisplay">...</p>
+</div>
+<!-- Share Button -->
+<button class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-4 rounded-lg flex items-center justify-center space-x-2 transition-colors" id="shareBtn">
+<svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+<path d="M15 8a3 3 0 10-2.977-2.63l-4.94 2.47a3 3 0 100 4.319l4.94 2.47a3 3 0 10.895-1.789l-4.94-2.47a3.027 3.027 0 000-.74l4.94-2.47C13.456 7.68 14.19 8 15 8z"></path>
+</svg>
+<span>Share to Social Media</span>
+</button>
+</div>
+</div>
+<!-- Toast Notification -->
+<div class="toast bg-gray-800" id="toast">Message copied!</div>
+<script>
+        // --- CONFIGURATION ---
+        const ETHERSCAN_API_KEY = "4PFBRTX5YFJY5N1DDIV2V8XPY9UEEHZQKZ"; // API Key is set
+
+        // --- DOM ELEMENTS ---
+        const walletAddressInput = document.getElementById('walletAddress');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const loader = document.getElementById('loader');
+        const resultSection = document.getElementById('resultSection');
+        const walletMood = document.getElementById('walletMood');
+        const walletAddressDisplay = document.getElementById('walletAddressDisplay');
+        const shareBtn = document.getElementById('shareBtn');
+        const toast = document.getElementById('toast');
+
+        // SVG Character elements
+        const diamondBody = document.getElementById('diamondBody');
+        const mouthHappy = document.getElementById('mouthHappy');
+        const mouthDegen = document.getElementById('mouthDegen');
+        const mouthActive = document.getElementById('mouthActive');
+        const mouthDormant = document.getElementById('mouthDormant');
+        const allMouths = [mouthHappy, mouthDegen, mouthActive, mouthDormant];
+
+        // --- EVENT LISTENERS ---
+        analyzeBtn.addEventListener('click', handleAnalysis);
+        walletAddressInput.addEventListener('keyup', (event) => {
+            if (event.key === 'Enter') {
+                handleAnalysis();
+            }
+        });
+        shareBtn.addEventListener('click', shareOnSocial);
+
+        // --- CORE FUNCTIONS ---
+        async function handleAnalysis() {
+            const address = walletAddressInput.value.trim();
+            if (!address) {
+                showToast("Address cannot be empty.", "bg-red-500");
+                return;
+            }
+            
+            resultSection.classList.remove('visible-feature');
+            resultSection.classList.add('hidden-feature');
+            loader.style.display = 'block';
+
+            try {
+                const resolvedAddress = await resolveENS(address);
+                if (!resolvedAddress) {
+                    throw new Error("Invalid address or ENS name not found.");
+                }
+                const apiUrl = `https://api.etherscan.io/api?module=account&action=txlist&address=${resolvedAddress}&startblock=0&endblock=99999999&sort=desc&apikey=${ETHERSCAN_API_KEY}`;
+                const response = await fetch(apiUrl);
+                const data = await response.json();
+                if (data.status === "0") {
+                     if (data.message.includes("Invalid API Key")) {
+                         showToast("Invalid API Key.", "bg-red-500");
+                    } else {
+                         updateUI('Dormant', resolvedAddress);
+                    }
+                    return;
+                }
+                const transactions = data.result;
+                const mood = determineWalletMood(transactions);
+                updateUI(mood, resolvedAddress);
+            } catch (error) {
+                console.error("Error analyzing wallet:", error);
+                showToast(error.message, "bg-red-500");
+            } finally {
+                loader.style.display = 'none';
+            }
+        }
+        
+        async function resolveENS(nameOrAddress) {
+            if (/^0x[a-fA-F0-9]{40}$/.test(nameOrAddress)) return nameOrAddress;
+            if (nameOrAddress.endsWith('.eth')) {
+                showToast("Resolving ENS name...", "bg-blue-500");
+                const ensApiUrl = `https://api.ensideas.com/ens/resolve/${nameOrAddress}`;
+                 try {
+                    const response = await fetch(ensApiUrl);
+                    const data = await response.json();
+                    return data.address || null;
+                } catch(e) {
+                    console.error("ENS resolution failed", e);
+                    return null;
+                }
+            }
+            return null;
+        }
+
+        function determineWalletMood(transactions) {
+            if (!transactions || transactions.length === 0) return 'Dormant';
+            const now = Math.floor(Date.now() / 1000);
+            const lastTxTimestamp = parseInt(transactions[0].timeStamp);
+            const daysSinceLastTx = (now - lastTxTimestamp) / (60 * 60 * 24);
+            if (daysSinceLastTx > 30) return 'Dormant';
+            const oneDayAgo = now - (60 * 60 * 24);
+            const sevenDaysAgo = now - (60 * 60 * 24 * 7);
+            const txInLast24Hours = transactions.filter(tx => parseInt(tx.timeStamp) > oneDayAgo).length;
+            const txInLast7Days = transactions.filter(tx => parseInt(tx.timeStamp) > sevenDaysAgo).length;
+            if (txInLast7Days > 50 || txInLast24Hours > 10) return 'Degen';
+            if (txInLast24Hours > 0) return 'Active';
+            if (txInLast7Days > 0) return 'Happy';
+            return 'Dormant';
+        }
+
+        function updateUI(mood, address) {
+            walletMood.textContent = mood;
+            walletAddressDisplay.textContent = address;
+            allMouths.forEach(mouth => mouth.classList.add('hidden'));
+
+            switch (mood) {
+                case 'Happy':
+                    diamondBody.style.fill = 'url(#gradHappy)';
+                    mouthHappy.classList.remove('hidden');
+                    break;
+                case 'Degen':
+                    diamondBody.style.fill = 'url(#gradDegen)';
+                    mouthDegen.classList.remove('hidden');
+                    break;
+                case 'Active':
+                    diamondBody.style.fill = 'url(#gradActive)';
+                    mouthActive.classList.remove('hidden');
+                    break;
+                case 'Dormant':
+                    diamondBody.style.fill = 'url(#gradDormant)';
+                    mouthDormant.classList.remove('hidden');
+                    break;
+                default:
+                    diamondBody.style.fill = 'url(#gradDormant)';
+                    mouthDormant.classList.remove('hidden');
+            }
+            resultSection.classList.remove('hidden-feature');
+            resultSection.classList.add('visible-feature');
+        }
+        
+        function shareOnSocial() {
+            const mood = walletMood.textContent;
+            const address = walletAddressDisplay.textContent;
+            const textToCopy = `This is me, on-chain! 💎\n\nMy wallet's mood: ${mood}\nAddress: ${address}\n\nSee your on-chain expression with #EthosExpressionWallet!`;
+            const textArea = document.createElement("textarea");
+            textArea.value = textToCopy;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast("Text copied to clipboard! Ready to share.", "bg-green-500");
+            } catch (err) {
+                console.error('Failed to copy text: ', err);
+                showToast("Failed to copy text.", "bg-red-500");
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function showToast(message, bgColorClass = 'bg-gray-700') {
+            toast.textContent = message;
+            toast.className = `toast show ${bgColorClass}`;
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
